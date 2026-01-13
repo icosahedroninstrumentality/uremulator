@@ -1,0 +1,215 @@
+URE2026A informal ISA documentation
+
+Formatting:
+Code | Category Name
+[OPCode (t)ParamA? (t)ParamB? (t)ParamC?] | Name | Description
+
+All codes and numbers here are represented in big-endian. (everyday numbers)
+
+Types:
+	UInt : Unsigned 64bit LE integer
+	Int : Signed 64bit LE integer
+	Float : Float64 (IEEE 754 "double")
+	LM : Local memory address represented by a UInt
+	GM : Global memory address represented by a UInt
+	IO : IO address represented by a UInt
+	* : any binary data accepted
+
+Address parameters are usually for defining ranges or defining where to load/store values.
+
+
+
+00 Flow
+
+[0000]                           | Null            | No nothing
+[0001 (GM)address]               | Jump            | Change execution pointer to given GM address
+[0002 (UInt)decider (GM)address] | JumpConditional | Jump if decider is not 0
+[0003 (UInt)amount]              | Increment       | Increment execution pointer by an amount
+[0004]                           | Exit            | Close job from JT and exit
+
+01 Memory
+
+[0100 (LM)start (LM)end (*)value]   | SetLocal      | Write value to all entries of the range
+[0101 (GM)start (GM)end (*)value]   | SetGlobal     | Write value to all entries of the range
+[0102 (IO)start (IO)end (*)value]   | SetIO         | Write value to all entries of the range
+[0110 (LM)start (LM)end (LM)target] | Local2Local   | Clone range to target
+[0111 (LM)start (LM)end (GM)target] | Local2Global  | Clone range to target
+[0112 (LM)start (LM)end (IO)target] | Local2IO      | Clone range to target
+[0113 (GM)start (GM)end (LM)target] | Global2Local  | Clone range to target
+[0114 (GM)start (GM)end (GM)target] | Global2Global | Clone range to target
+[0115 (GM)start (GM)end (IO)target] | Global2IO     | Clone range to target
+[0116 (IO)start (IO)end (LM)target] | IO2Local      | Clone range to target
+[0117 (IO)start (IO)end (GM)target] | IO2Global     | Clone range to target
+[0118 (IO)start (IO)end (IO)target] | IO2IO         | Clone range to target
+
+02 Bitmanip
+
+[0200 (LM)input (LM)output]   | BitwiseNOT | LM[output] = ~ LM[input]
+[0201 (LM)a (LM)b (LM)output] | BitwiseAND | LM[output] = LM[a] & LM[b]
+[0202 (LM)a (LM)b (LM)output] | BitwiseOR  | LM[output] = LM[a] | LM[b]
+[0203 (LM)a (LM)b (LM)output] | BitwiseXOR | LM[output] = LM[a] ^ LM[b]
+[0210 (LM)a (LM)b (LM)output] | ShiftLeft  | LM[output] = LM[a] << LM[b]
+[0211 (LM)a (LM)b (LM)output] | ShiftRight | LM[output] = LM[a] >> LM[b]
+
+03 UInt
+
+[0300 (LM)a (LM)b (LM)output]    | Add       | LM[output] = LM[a] + LM[b]
+[0301 (LM)a (LM)b (LM)output]    | Subtract  | LM[output] = LM[a] - LM[b]
+[0302 (LM)a (LM)b (LM)output]    | Multiply  | LM[output] = LM[a] * LM[b]
+[0303 (LM)a (LM)b (LM)output]    | Divide    | LM[output] = LM[a] / LM[b]
+[0304 (LM)a (LM)b (LM)output]    | Power     | LM[output] = LM[a] ** LM[b]
+[0305 (LM)a (LM)b (LM)output]    | Root      | LM[output] = LM[a] ** (1 / LM[b])
+[0310 (LM)a (LM)b (LM)output]    | Min       | LM[output] = min(LM[a], LM[b])
+[0311 (LM)a (LM)b (LM)output]    | Max       | LM[output] = max(LM[a], LM[b])
+[0312 (LM)a (LM)b (LM)output]    | Moulo     | LM[output] = LM[a] % LM[b]
+[0313 (LM)a (LM)b (UInt)decider] | Swap      | Swap values based on decider (more below)
+[0320 (LM)a (LM)b (LM)output]    | Equals    | LM[output] = ((a == b) ? 1 : 0)
+[0321 (LM)a (LM)b (LM)output]    | NotEquals | LM[output] = ((a == b) ? 0 : 1)
+[0341 (LM)input (LM)output]      | ToInt     | LM[output] = cast (Int) LM[input]
+[0342 (LM)input (LM)output]      | ToFloat   | LM[output] = cast (Float) LM[input]
+
+Universal swap deciders:
+- 0 : if (LM[a] > LM[b]) LM[a] <-> LM[b]
+- 1 : if (LM[a] < LM[b]) LM[a] <-> LM[b]
+- 2 : if (LM[a] != 0) LM[a] <-> LM[b]
+- 3 : if (LM[b] != 0) LM[a] <-> LM[b]
+
+04 Int
+
+[0400 (LM)a (LM)b (LM)output]    | Add       | LM[output] = LM[a] + LM[b]
+[0401 (LM)a (LM)b (LM)output]    | Subtract  | LM[output] = LM[a] - LM[b]
+[0402 (LM)a (LM)b (LM)output]    | Multiply  | LM[output] = LM[a] * LM[b]
+[0403 (LM)a (LM)b (LM)output]    | Divide    | LM[output] = LM[a] / LM[b]
+[0404 (LM)a (LM)b (LM)output]    | Power     | LM[output] = LM[a] ** LM[b]
+[0405 (LM)a (LM)b (LM)output]    | Root      | LM[output] = LM[a] ** (1 / LM[b])
+[0410 (LM)a (LM)b (LM)output]    | Min       | LM[output] = min(LM[a], LM[b])
+[0411 (LM)a (LM)b (LM)output]    | Max       | LM[output] = max(LM[a], LM[b])
+[0412 (LM)a (LM)b (LM)output]    | Moulo     | LM[output] = LM[a] % LM[b]
+[0413 (LM)a (LM)b (UInt)decider] | Swap      | Swap values based on decider
+[0420 (LM)a (LM)b (LM)output]    | Equals    | LM[output] = ((a == b) ? 1 : 0)
+[0421 (LM)a (LM)b (LM)output]    | NotEquals | LM[output] = ((a == b) ? 0 : 1)
+[0440 (LM)input (LM)output]      | ToUInt    | LM[output] = cast (UInt) LM[input]
+[0442 (LM)input (LM)output]      | ToFloat   | LM[output] = cast (Float) LM[input]
+
+05 Float
+
+[0500 (LM)a (LM)b (LM)output]    | Add       | LM[output] = LM[a] + LM[b]
+[0501 (LM)a (LM)b (LM)output]    | Subtract  | LM[output] = LM[a] - LM[b]
+[0502 (LM)a (LM)b (LM)output]    | Multiply  | LM[output] = LM[a] * LM[b]
+[0503 (LM)a (LM)b (LM)output]    | Divide    | LM[output] = LM[a] / LM[b]
+[0504 (LM)a (LM)b (LM)output]    | Power     | LM[output] = LM[a] ** LM[b]
+[0505 (LM)a (LM)b (LM)output]    | Root      | LM[output] = LM[a] ** (1 / LM[b])
+[0510 (LM)a (LM)b (LM)output]    | Min       | LM[output] = min(LM[a], LM[b])
+[0511 (LM)a (LM)b (LM)output]    | Max       | LM[output] = max(LM[a], LM[b])
+[0512 (LM)a (LM)b (LM)output]    | Moulo     | LM[output] = LM[a] % LM[b]
+[0513 (LM)a (LM)b (UInt)decider] | Swap      | Swap values based on decider
+[0520 (LM)a (LM)b (LM)output]    | Equals    | LM[output] = ((a == b) ? 1 : 0)
+[0521 (LM)a (LM)b (LM)output]    | NotEquals | LM[output] = ((a == b) ? 0 : 1)
+[0540 (LM)input (LM)output]      | ToUInt    | LM[output] = cast (UInt) LM[input]
+[0541 (LM)input (LM)output]      | ToInt     | LM[output] = cast (Int) LM[input]
+
+06 Meta
+
+[0600 (LM)from (UInt)mask]          | Load
+[0601 (UInt)value (UInt)mask]       | Replace
+[0610 (LM)start (LM)end (UInt)mask] | LoopHead
+[0611]                              | LoopEnd
+
+Meta.Load works by replacing the next instruction's segment(s) with the value of LM[from]. Each instruction is 64bit (4x 16bit segments), but the micro-arch uses 4x 64bit registers for each instruction. The Meta.Load instruction allows to pass values from LM into these registers at full resolution.
+
+The mask works as such:
+
+Registers: `r0`, `r1`, `r2`, `r3`
+A mask of `0b0110` would replace `r1` and `r2` with `LM[from]`.
+A mask of `0b1000` would replace `r0` with `LM[from]`.
+A mask of `0b0101` would replace `r1` and `r3` with `LM[from]`.
+
+To pass explicit values in the same way, use Meta.Replace, which works the same way, but instead replaces the register value with `value` and not `LM[value]`. This instruction is limited to a 16bit value size.
+
+Meta.LoopHead is a primitive loop. It loads all instructions until meets a LoopEnd (limited to 256 instructions and no nesting) into a temporary storage and executes them independently of the scheduler in a single pass. Instructions within a loop block are not allowed to touch GM or edit flow. Breaking any of these rules will make the node immediately exit the job.
+
+
+
+Important notes
+
+ALL PASSED GM ADDRESSES WHEN PASSED WILL BE AUTOMATICALLY PADDED BY THE NODE TO THE GMSTART IN THE JOB HEADER AND DO NOT NEED RECALCULATION.
+DO NOT PLACE THE JOB HEADER INSIDE THE JOB GM ACCESS RANGE.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Evaluation explanation
+
+Each line like this explains a single instruction and its usage.
+
+Each instruction is 64 bits, divided into 4 × 16bit segments. The opcode will be the first and there're 3 other parameters you can fit. The opcode is the lowest 16 bits of the instruction and each consecutive param replaces the next 16.
+
+Each node has 4 × 64 bit working registers where these segments are loaded. 
+
+The types of the parameters are really just a hint to what kind of circuit they'll be fed to and what format that circuit expects. LM or GM type input are UInt addresses to the mentioned memory type.
+
+For example let's use these instructions for an example:
+[0002 (LM)decider (GM)address] | JumpConditional
+[0600 (LM)from (UInt)mask]     | Load
+
+Note: changed the decider type to LM, the isa.txt file had an error.
+
+These instructions can be used as such:
+
+Suppose we have a 0 or 1 at LM, offset 6. We can use it as a decider whether to jump to an offset (basically just changing the execution pointer). Suppose also that the address we want to jump to us 0x1234.
+
+0002 0006 1234 0000
+
+(Using spaces for visual separation) This is a single instruction that does exactly that, as described by the example and will be loaded into the working registers as such:
+
+r0: 0002 0000 0000 0000
+r1: 0006 0000 0000 0000
+r2: 1234 0000 0000 0000
+r3: 0000 0000 0000 0000
+
+This is foreshadowning.
+
+What if we want to make the GM address to just execution to dynamic? We can use the Meta.Load instruction for that. Let's suppose that we saved the value to jump to at LM, offset 8.
+
+0600 0008 0004 0000
+0002 0006 0000 0000
+
+The mask is a binary mask, where each bit of 4 represents a segment and will replace all flagged segments with the loaded values. Here's the mask (4) in LE binary: 0100. This shows the direct correspondance. Let's suppose that the value in LM, offset 6, is 1 and in LM offset 8, is 0x0123456789ABDCEF. Note that the 2nd at the Flow.JumpConditional instruction can be left out because it will be replaced.
+
+The first instruction:
+0600 0008 0004 0000
+
+Register states:
+r0: 0600 0000 0000 0000
+r1: 0008 0000 0000 0000
+r2: 0004 0000 0000 0000
+r3: 0000 0000 0000 0000
+
+Meta instructions have the ability to influence the next instruction, this is enabled with a hold flag in the registers, which tells the register to hold to value to the next instruction evaluation.
+
+Register states, after executing the first instruction:
+r0: 0600 0000 0000 0000
+r1: 0008 0000 0000 0000
+r2: 0123 4567 89AB DCEF HELD
+r3: 0000 0000 0000 0000
+
+The second instruction:
+2000 6000 4321 0000
+
+Register states:
+r0: 0002 0000 0000 0000
+r1: 0006 0000 0000 0000
+r2: 0123 4567 89AB DCEF
+r3: 0000 0000 0000 0000
+
+Evaluation will now check LM, at offset 6, find that it's not 0 and jump execution to 0x0123456789ABCDEF.

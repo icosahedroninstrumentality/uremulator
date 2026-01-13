@@ -1,0 +1,11 @@
+{
+	"authors": [
+		"37o1"
+	],
+	"copyright": "Copyright © 2025, 37o1",
+	"dependencies": {
+	},
+	"description": "URE Emulation layer",
+	"license": "ISC",
+	"name": "uremulator"
+}
