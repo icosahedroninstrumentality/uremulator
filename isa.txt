@@ -184,7 +184,7 @@ What if we want to make the GM address to just execution to dynamic? We can use 
 0600 0008 0004 0000
 0002 0006 0000 0000
 
-The mask is a binary mask, where each bit of 4 represents a segment and will replace all flagged segments with the loaded values. Here's the mask (4) in LE binary: 0100. This shows the direct correspondance. Let's suppose that the value in LM, offset 6, is 1 and in LM offset 8, is 0x0123456789ABDCEF. Note that the 2nd at the Flow.JumpConditional instruction can be left out because it will be replaced.
+The mask is a binary mask, where each bit of 4 represents a segment and will replace all flagged segments with the loaded values. Here's the mask (4) in LE binary: 0100. This shows the direct correspondance. Let's suppose that the value in LM, offset 6, is 1 and in LM offset 8, is 0x0123456789ABDCEF. Note that the 2nd parameter at the Flow.JumpConditional instruction can be left out because it will be replaced.
 
 The first instruction:
 0600 0008 0004 0000
